@@ -7,5 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../Cryptography.Core/Cryptography.Core.csproj" />
+    <ProjectReference Include="../Storage.Contracts/Storage.Contracts.csproj" />
   </ItemGroup>
 </Project>
