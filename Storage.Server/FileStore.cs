@@ -5,10 +5,6 @@ namespace Storage.Server;
 
 internal sealed class FileStore(Database database, string directory)
 {
-    internal static bool ValidPath(string? path) =>
-        path is { Length: > 1 and <= 512 } && path[0] == '/' && !path.Contains('\\') &&
-        !path.Any(char.IsControl) && path[1..].Split('/').All(part => part is not ("" or "." or ".."));
-
     public StoredFile[] List(long owner)
     {
         using var db = database.Open();
@@ -25,7 +21,7 @@ internal sealed class FileStore(Database database, string directory)
 
     public async Task<IResult> Upload(long owner, string? path, HttpRequest request, CancellationToken ct)
     {
-        if (!ValidPath(path))
+        if (!StoragePath.IsValid(path))
 
             return Results.BadRequest("Нужен абсолютный путь вида /docs/file.bin.");
 

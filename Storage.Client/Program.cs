@@ -19,7 +19,7 @@ using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = fals
     BaseAddress = address
 };
 var api = new StorageApi(http);
-Console.WriteLine($"Хранилище файлов · вариант 33\nСервер {address}");
+Console.WriteLine($"Сервер {address}");
 
 while (true)
 {
@@ -213,21 +213,28 @@ static async Task<byte[]> ReadKey(string path)
 async Task Upload()
 {
     string source = Input("Локальный исходный файл"), path = Input("Путь в хранилище (/каталог/имя)");
+    if (!StoragePath.IsValid(path))
+        throw new InvalidDataException("Укажите путь в хранилище вида /vault/test.");
+
     var algorithm = Algorithm();
     string mode = Input("Ключ (1 — прочитать, 2 — создать)");
     if (mode is not ("1" or "2"))
         throw new InvalidDataException("Выберите 1 или 2.");
-    string keyPath = Input("Путь к файлу ключа");
+    string keyPath = Path.GetFullPath(Input("Путь к файлу ключа"));
+    if (mode == "2" && File.Exists(keyPath))
+        throw new InvalidDataException("Файл ключа уже существует. Выберите «1 — прочитать» или укажите новое имя.");
+
     await using var stream = File.OpenRead(source);
     if (stream.Length > Limits.Plaintext)
         throw new InvalidDataException("Предел исходного файла — 16 МиБ.");
     byte[] key = mode == "2" ? RandomNumberGenerator.GetBytes(32) : await ReadKey(keyPath);
     try
     {
-        if (mode == "2")
-            await SaveNew(keyPath, key, true);
         var plain = await StorageApi.ReadLimited(stream, Limits.Plaintext);
         var encrypted = await FileContainer.EncryptAsync(plain, key, algorithm);
+        if (mode == "2")
+            await SaveNew(keyPath, key, true);
+
         var saved = await api.Upload(path, encrypted);
         Console.WriteLine($"Сохранён {saved.Path} · {saved.SizeBytes} байт");
     }
