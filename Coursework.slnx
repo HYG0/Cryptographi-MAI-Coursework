@@ -3,4 +3,5 @@
   <Project Path="Storage.Crypto/Storage.Crypto.csproj" />
   <Project Path="Storage.Contracts/Storage.Contracts.csproj" />
   <Project Path="Storage.Server/Storage.Server.csproj" />
+  <Project Path="Storage.Client/Storage.Client.csproj" />
 </Solution>
